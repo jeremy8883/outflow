@@ -12,6 +12,20 @@ export type DatePreset = {
   range: () => RangeValue;
 };
 
+/** A single calendar day, `daysAgo` before today (0 = today). */
+const singleDay = (daysAgo: number): RangeValue => {
+  const d = dayjs().subtract(daysAgo, "day").format(ISO);
+  return [d, d];
+};
+
+/** Day-level picks for the transactions listing — the most-used views there,
+ *  too fine-grained for reports. A one-day range is also what the nightly
+ *  summary notification deep-links to, so "Today" lights up when it opens. */
+export const DAY_PRESETS: DatePreset[] = [
+  { key: "today", label: "Today", range: () => singleDay(0) },
+  { key: "yesterday", label: "Yesterday", range: () => singleDay(1) },
+];
+
 /** The standard quick-pick windows for finance reports/listings. Reusable across
  *  pages; pass a subset to {@link DateRangePresets} to customise. */
 export const DATE_PRESETS: DatePreset[] = [

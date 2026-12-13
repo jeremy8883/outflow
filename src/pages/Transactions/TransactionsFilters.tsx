@@ -3,7 +3,11 @@ import { Group, Stack } from "@mantine/core";
 
 import { useCategories } from "../../api/categories";
 import { DateRangePresets } from "../../containers/filters/DateRangePresets";
-import { last12mRange } from "../../containers/filters/dateRangePresets";
+import {
+  DATE_PRESETS,
+  DAY_PRESETS,
+  last12mRange,
+} from "../../containers/filters/dateRangePresets";
 import { FilterPresetButton } from "../../containers/filters/FilterPresetButton";
 import { FilterSection } from "../../containers/filters/FilterSection";
 import { useDateRangeFilter } from "../../containers/filters/useDateRangeFilter";
@@ -23,6 +27,8 @@ import {
  *  date-range (presets + custom). Account isn't here — it's chosen in the
  *  sidebar. Every control is route-derived (see {@link useTransactionFilter}),
  *  so there's nothing to lift; the page reads the same query params. */
+const TRANSACTION_PRESETS = [...DAY_PRESETS, ...DATE_PRESETS];
+
 export const TransactionsFilters = () => {
   // No `= []` default: an empty array is indistinguishable from loading/errored,
   // which would render the category picker as "you have no categories". Read
@@ -78,7 +84,11 @@ export const TransactionsFilters = () => {
   return (
     <FilterSection>
       <Stack gap="sm" w="100%">
-        <DateRangePresets value={range} onChange={setRange} />
+        <DateRangePresets
+          value={range}
+          onChange={setRange}
+          presets={TRANSACTION_PRESETS}
+        />
         <Group gap="md" align="flex-end">
           {searchNode}
           {categoryNode}
