@@ -7,7 +7,7 @@
 # wait for the "Build image" workflow to go green, then update the add-on in
 # Home Assistant.
 name: Outflow
-version: "0.4.0"
+version: "0.4.1"
 slug: outflow
 description: Self-hosted Outflow personal-finance server (web UI + API)
 url: https://github.com/jeremy8883/outflow
