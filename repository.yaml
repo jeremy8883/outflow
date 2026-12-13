@@ -1,0 +1,5 @@
+# Lets Home Assistant use this GitHub repo as an add-on repository.
+# Settings → Apps → App store → ⋮ → Repositories → add https://github.com/jeremy8883/outflow
+name: Outflow
+url: https://github.com/jeremy8883/outflow
+maintainer: jeremy8883

@@ -1,0 +1,18 @@
+# Keep the build context small + reproducible. Build artifacts are regenerated
+# inside the Dockerfile's stages; the phone apps are never part of the image.
+.git/
+.github/
+.claude/
+target/
+**/target/
+node_modules/
+dist/
+android/
+ios/
+deploy/
+*.db
+*.db-wal
+*.db-shm
+*.env
+secrets.json
+.DS_Store

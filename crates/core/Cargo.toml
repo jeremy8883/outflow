@@ -1,0 +1,24 @@
+[package]
+name = "outflow-core"
+version = "0.1.0"
+edition = "2021"
+
+# Pure application logic, shared by the Axum web server and the CLI.
+# Deliberately has NO HTTP-framework dependency — the connection and any
+# progress callbacks are passed in by each adapter.
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.32", features = ["bundled", "backup"] }
+thiserror = "1"
+# Blocking HTTP client for the Anthropic Messages API (AI features). rustls with
+# bundled roots, so no system CA / OpenSSL is needed in the container.
+ureq = "2"
+# Decoding browser-uploaded backup files (base64 in the JSON command body).
+base64 = "0.22"
+# Password hashing for user accounts (argon2id, PHC strings) and session-token
+# hashing (sessions store sha256(token), never the token — see 0013_users.sql).
+# "std" pulls password-hash/std -> rand_core getrandom, providing OsRng for salts.
+argon2 = { version = "0.5", features = ["std"] }
+sha2 = "0.10"

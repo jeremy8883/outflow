@@ -1,0 +1,15 @@
+/* The bulk-actions bar floats just above the grid, overlapping the filters /
+   title row. Absolutely positioned (bottom: 100% of the relatively-positioned
+   grid box) so it occupies no layout space — showing/hiding it moves nothing.
+   It scrolls with the page like the rest of the ledger. */
+.bulkBar {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  margin-bottom: 4px;
+  z-index: 3;
+  background: var(--mantine-color-body);
+  border-radius: var(--mantine-radius-sm);
+  box-shadow: var(--mantine-shadow-sm);
+}

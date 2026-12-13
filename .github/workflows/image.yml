@@ -1,0 +1,101 @@
+name: Build image
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/jeremy8883/outflow
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm exec tsc -b
+      - run: pnpm test
+      - run: cargo test --workspace --locked
+
+  # One native runner per arch: compiling the Rust server for arm64 under QEMU
+  # takes the better part of an hour. Each job pushes an arch-specific tag; the
+  # `publish` job stitches them into one multi-arch manifest.
+  build:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          push: true
+          tags: ${{ env.IMAGE }}:sha-${{ github.sha }}-${{ matrix.arch }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read add-on version
+        id: version
+        run: |
+          v=$(sed -nE 's/^version: *"?([^"]+)"?.*/\1/p' homeassistant/config.yaml)
+          test -n "$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Home Assistant pulls :<version>. Never overwrite a published version tag:
+      # code pushed without a version bump only updates :latest and :sha-*.
+      - name: Create multi-arch manifest
+        run: |
+          src="${IMAGE}:sha-${GITHUB_SHA}"
+          tags=(-t "${IMAGE}:latest" -t "${IMAGE}:sha-${GITHUB_SHA::7}")
+          version="${{ steps.version.outputs.version }}"
+          if docker buildx imagetools inspect "${IMAGE}:${version}" >/dev/null 2>&1; then
+            echo "::notice::${version} already published; bump homeassistant/config.yaml version to release to Home Assistant."
+          else
+            tags+=(-t "${IMAGE}:${version}")
+          fi
+          docker buildx imagetools create "${tags[@]}" "${src}-amd64" "${src}-arm64"

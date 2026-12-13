@@ -1,0 +1,37 @@
+// Outflow — web (browser) dev workspace.
+//
+//   Run:  zellij --layout web.kdl
+//
+//   • api   Axum server on :3847 (opens the default outflow.db, or $OUTFLOW_DB)
+//   • vite  dev server on :1420, proxies /api -> :3847 (hot reload)
+//
+// The two run as a stacked pair (api on top by default); expand/switch with the
+// usual Zellij pane controls. Then open http://localhost:1420.
+
+layout {
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="zellij:tab-bar"
+        }
+        children
+        pane size=2 borderless=true {
+            plugin location="zellij:status-bar"
+        }
+    }
+
+    tab name="outflow-web" focus=true {
+        pane stacked=true {
+            pane name="api" focus=true {
+                // OUTFLOW_INSECURE_COOKIE: dev-only — lets the session cookie
+                // work from another device over plain HTTP (phone on the LAN
+                // at http://<machine-ip>:1420). Prod keeps `Secure`.
+                command "env"
+                args "OUTFLOW_INSECURE_COOKIE=1" "cargo" "run" "-p" "outflow-server"
+            }
+            pane name="vite" {
+                command "pnpm"
+                args "dev"
+            }
+        }
+    }
+}

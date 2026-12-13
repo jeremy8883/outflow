@@ -1,0 +1,45 @@
+/* A slim indeterminate progress bar pinned to the very top of the viewport,
+   above the app shell header. Shown whenever any query is fetching while data is
+   already on screen (a background refetch) — the page content stays put; this is
+   the only hint that fresh data is on its way. */
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  /* Above Mantine's AppShell header (z-index ~200) and most overlays. */
+  z-index: 1100;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: var(--mantine-primary-color-filled);
+  animation: globalFetchSlide 1.1s ease-in-out infinite;
+}
+
+@keyframes globalFetchSlide {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Drop the travel animation but still show a static bar so the state is
+     visible to users who opt out of motion. */
+  .bar::before {
+    animation: none;
+    left: 0;
+    width: 100%;
+    opacity: 0.6;
+  }
+}

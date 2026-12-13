@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+   API 31+ backup rules. Nothing leaves the device — neither cloud backup nor
+   device-to-device transfer (which still runs with allowBackup="false"):
+   SharedPreferences hold the session token and the WebView data dir holds the
+   login cookie. After a restore/transfer the user just logs in again.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </device-transfer>
+</data-extraction-rules>

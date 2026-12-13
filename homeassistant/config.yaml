@@ -1,0 +1,90 @@
+# Home Assistant add-on manifest. The Supervisor pulls the prebuilt image
+# ghcr.io/jeremy8883/outflow:<version> (built by .github/workflows/image.yml);
+# nothing is built on the device. It injects these options into
+# /data/options.json, which run.sh reads.
+#
+# To release: bump `version` here (scripts/release.sh does it), push to master,
+# wait for the "Build image" workflow to go green, then update the add-on in
+# Home Assistant.
+name: Outflow
+version: "0.4.0"
+slug: outflow
+description: Self-hosted Outflow personal-finance server (web UI + API)
+url: https://github.com/jeremy8883/outflow
+arch:
+  - aarch64
+  - amd64
+image: ghcr.io/jeremy8883/outflow
+# The HA base image ships s6-overlay; let it run our CMD.
+init: false
+startup: application
+boot: auto
+# Persistent DB lives in /data (always persisted for add-ons). The share mount
+# is only for the one-time DB seed (drop an outflow.db into /share to import it).
+# addon_config is this add-on's own folder — mounted at /config in-container,
+# reachable under `addon_configs/` via the Samba/SSH add-ons. It's
+# where the user's bank-sync script lives: unlike /share it is NOT mounted by
+# other add-ons (only file-manager-class add-ons that request
+# all_addon_configs see it), so a rogue add-on can't tamper with a script that
+# receives credentials.
+map:
+  - share:rw
+  - addon_config:rw
+# Exposed so your devices can reach the server.
+ports:
+  8099/tcp: 8099
+ports_description:
+  8099/tcp: Web UI / API
+# No auth options: login is user accounts stored in the DB (first boot shows a
+# setup screen in the browser; the old shared access_token is gone). The
+# Anthropic key + Dropbox creds aren't here either: they're set in the app's
+# Settings and stored in /data/secrets.json, so they never end up in a backup.
+#
+# debug_logging: log every API request (command, args, timing) to the add-on
+# log. Command errors and auth failures are logged even when this is off.
+#
+# cookie_secure: how the session cookie's Secure attribute is decided.
+#   always  (default) cookie only rides https. On a plain-http non-localhost
+#           origin the browser silently discards it — login "works", then
+#           everything 401s.
+#   auto    Secure iff the request came via https (X-Forwarded-Proto). Right
+#           choice when an https reverse proxy that overwrites that header
+#           fronts the app AND you also browse it plain http on the LAN: each
+#           path gets the right attribute. A client spoofing the header can
+#           only weaken its own cookie.
+#   never   plain-http only setups / dev. Nothing protects the token in
+#           transit — LAN you trust, or don't.
+#
+# Bank sync (see README "Bank sync") — the script and its credentials are
+# configured here; the app's Settings → Bank sync section shows the run
+# history/logs and has the manual "Run now" trigger:
+#   sync_script   path of a user-supplied script (inside /config, i.e. the
+#                 addon_configs folder) that the server runs on trigger.
+#   sync_schedule "HH:MM" (24h, container-local) for a daily run, or a
+#                 5-field cron expression (e.g. "30 5 * * 1-5") — the server
+#                 auto-detects which; empty = no scheduled runs. Malformed
+#                 values are reported in the add-on log at startup.
+#   sync_env      the environment handed to the script — bank credentials go
+#                 here, NOT in the app (they stay in the Supervisor's add-on
+#                 options, invisible to the web login and to other add-ons;
+#                 use password-protected HA backups, since options are
+#                 included in them).
+# run.sh exports all three for the server. The feature is off while
+# sync_script is empty. Live output streams to the add-on Log tab; per-run
+# logs persist for 14 days in /data/sync-logs and show in the app.
+options:
+  debug_logging: false
+  cookie_secure: always
+  sync_script: ""
+  sync_schedule: ""
+  sync_env: []
+schema:
+  debug_logging: bool
+  cookie_secure: list(always|auto|never)
+  sync_script: str?
+  # Free-form: HH:MM or a cron expression — validated by the server, which
+  # logs (and disables the schedule) when it can't parse the value.
+  sync_schedule: str?
+  sync_env:
+    - name: str
+      value: password

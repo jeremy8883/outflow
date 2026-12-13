@@ -1,0 +1,10 @@
+{
+  "file_scan_exclusions": [
+    "**/target",
+    "**/node_modules",
+    "**/dist",
+    "**/.gradle",
+    "**/build",
+    "**/.kotlin"
+  ]
+}

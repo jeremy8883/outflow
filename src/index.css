@@ -1,0 +1,8 @@
+/* The document is the scroll container, so during a fast scroll the webview can
+   briefly expose the page canvas before content paints. Paint html/body with the
+   theme background (instead of the default white) so that gap matches the app
+   rather than flashing white. The var tracks light/dark via the color scheme. */
+html,
+body {
+  background-color: var(--mantine-color-body);
+}

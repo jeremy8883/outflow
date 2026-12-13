@@ -1,0 +1,42 @@
+/* One app-wide drop target. Transparent and click-through at rest; while a file
+ * is dragged anywhere over the window it covers the content area below the
+ * header and reveals a dashed frame, filling in once a file hovers it. */
+.overlay {
+  position: fixed;
+  top: calc(var(--app-shell-header-height, 56px) + var(--mantine-spacing-xs));
+  left: var(--mantine-spacing-xs);
+  right: var(--mantine-spacing-xs);
+  bottom: var(--mantine-spacing-xs);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--mantine-radius-md);
+  border: 2px dashed transparent;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.visible {
+  opacity: 1;
+  pointer-events: auto;
+  border-color: var(--mantine-color-blue-5);
+  background-color: var(--mantine-color-blue-light);
+}
+
+.active {
+  border-color: var(--mantine-color-blue-filled);
+  background-color: var(--mantine-color-blue-light-hover);
+}
+
+.label {
+  text-align: center;
+  background-color: var(--mantine-color-body);
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-xl);
+  border-radius: var(--mantine-radius-md);
+  box-shadow: var(--mantine-shadow-md);
+}

@@ -1,0 +1,15 @@
+allowBuilds:
+  esbuild: true
+# 2 days - Most npm packages with obvious vulnerabilities are caught within the first day, so wait a couple of days before running updates.
+minimumReleaseAge: 2880
+# Prevents github repos from being pulled down. We want everything funneled via the npm registry
+blockExoticSubdeps: true
+# turn missing allowlist entries into hard CI errors instead of warnings
+strictDepBuilds: true
+trustPolicy: no-downgrade
+
+overrides:
+  # Fixes: ERR_PNPM_TRUST_DOWNGRADE] High-risk trust downgrade for "semver@6.3.1" (possible package takeover)
+  # When we upgrade eslint to v10, we should be able to remove this.
+  semver: ^7.6.0
+  reselect: ^5.1.1

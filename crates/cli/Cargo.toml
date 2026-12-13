@@ -1,0 +1,18 @@
+[package]
+name = "outflow-cli"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The binary is just `outflow`, so `cargo run -p outflow-cli` produces a tool
+# you invoke as `outflow import …`.
+[[bin]]
+name = "outflow"
+path = "src/main.rs"
+
+[dependencies]
+# A thin adapter, like the server: only the core logic plus serde_json
+# for `--json` output. No clap — arg parsing is hand-rolled so the crate builds
+# against the same offline cache as outflow-core (no extra vendored deps).
+outflow-core = { path = "../core" }
+serde_json = "1"

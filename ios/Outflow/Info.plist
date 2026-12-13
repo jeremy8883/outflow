@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Widget cards deep-link into the app as
+	     outflow://widget/transactions?... (see OutflowWidget + ContentView). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>net.jeremycasey.Outflow</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>outflow</string>
+			</array>
+		</dict>
+	</array>
+	<!-- The opt-in app lock (Security toggle in app settings). -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>Outflow uses Face ID to unlock the app.</string>
+	<!-- Reaching a LAN host (the HA box) needs the Local Network permission;
+	     without this key iOS silently fails the requests instead of asking. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Outflow connects to your self-hosted server on your home network.</string>
+	<!-- The server is normally https, but a LAN dev box (http://192.168.x.x:3847)
+	     must work too. WebContent scopes the exception to the WKWebView;
+	     LocalNetworking covers the widget's own HTTP calls. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+</dict>
+</plist>

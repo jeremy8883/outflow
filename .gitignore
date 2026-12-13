@@ -1,0 +1,52 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Claude Code local data (agent worktrees, settings, memory)
+.claude
+
+# Rust / Cargo build artifacts (workspace root)
+/target
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+
+# Xcode user state (per-user, machine-local)
+ios/**/xcuserdata/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+secrets.json
+
+
+# Ledger data, logs and env files — never commit real financial data
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+sync-logs/
+secrets.json.tmp
+.env
+*.env
+.env.*
+!.env.example

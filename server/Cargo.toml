@@ -1,0 +1,21 @@
+[package]
+name = "outflow-server"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "outflow-server"
+path = "src/main.rs"
+
+[dependencies]
+outflow-core = { path = "../crates/core" }
+axum = "0.7"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "signal"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+tower-http = { version = "0.6", features = ["fs"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "5"
+# Blocking HTTP client for the Dropbox backup API (rustls, bundled roots).
+ureq = "2"

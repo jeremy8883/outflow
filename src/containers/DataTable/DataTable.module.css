@@ -1,0 +1,140 @@
+.gridTable td:focus-within {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+  position: relative;
+}
+
+.cellInput {
+  border: none;
+  background: transparent;
+  padding-inline: 0;
+  min-height: unset;
+}
+
+/* The cheap native <input> used for a cell at rest (see CategoryCell/DateCell).
+   Reset the browser defaults and inherit the theme font/colour so it's visually
+   identical to the Mantine editor it swaps to on focus. */
+.cellInputNative {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  outline: none;
+  min-height: unset;
+  text-overflow: ellipsis;
+}
+
+.cellInputNative::placeholder {
+  color: var(--mantine-color-placeholder);
+}
+
+/* Every body row is exactly --grid-row-height tall, no matter the content. The
+   height is set as a CSS var from JS (see GRID_ROW_HEIGHT) so the row
+   virtualizer and the CSS agree on one number. Fixed, single-line rows let the
+   virtualizer position rows arithmetically (no per-row measurement) and keep
+   scrolling smooth. Validation errors are an icon + tooltip, not inline text,
+   so nothing reflows a row. */
+.gridTable tbody td {
+  height: var(--grid-row-height, 40px);
+  padding-block: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cellInputRight {
+  text-align: right;
+}
+
+/* A cell whose value failed validation. The grid is too cramped for Mantine's
+   inline error text, so the affordance is purely a red cell outline plus an
+   exclamation icon (with a tooltip) in the input's right section. Uses outline
+   (not border/box-shadow) to match the focus ring and survive border-collapse;
+   the focus-within ring above wins while the cell is being edited, so the red
+   only shows once you leave the bad cell. */
+.cellTdInvalid {
+  outline: 2px solid var(--mantine-color-red-6);
+  outline-offset: -2px;
+  position: relative;
+}
+
+.cellErrorIcon {
+  width: 16px;
+  height: 16px;
+  color: var(--mantine-color-red-6);
+  cursor: help;
+}
+
+/* Floats the error icon at the right edge of a resting (display-only) cell,
+   where a Mantine input would otherwise put its rightSection. The invalid cell
+   is position: relative (cellTdInvalid), so this anchors to it. */
+.cellErrorFloat {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+}
+
+.sortHeader {
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Drag divider pinned to the right edge of a header cell. The cell is its
+   positioning context — with a sticky header, Mantine makes the th
+   position: sticky, which serves as that context. Sits a touch past the edge so
+   it's easy to grab over the column border. */
+.resizeHandle {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  width: 9px;
+  height: 100%;
+  cursor: col-resize;
+  user-select: none;
+  touch-action: none;
+  /* Above the sticky header (z-index 3-4) so the half that overlaps the next
+     column is still grabbable — otherwise that neighbour eats the pointer. */
+  z-index: 6;
+}
+
+.resizeHandle:hover,
+.resizeHandle:active {
+  background: var(--mantine-primary-color-filled);
+  opacity: 0.4;
+}
+
+/* One-shot green flash on rows from a just-completed import. The running
+   animation overrides the row's inline background, then releases it. */
+@keyframes justImportedFade {
+  from {
+    background-color: var(--mantine-color-green-light);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+.justImported {
+  animation: justImportedFade 1.5s ease-out;
+}
+
+/* One-shot green flash confirming a single row saved successfully. The grid
+   auto-saves on blur (no per-save toast — that'd be far too noisy over a long
+   ledger), so this brief pulse is the only "it saved" feedback. Shares the
+   import fade's shape but runs quicker. Cleared by the row on animationend so it
+   re-fires on the next save. */
+.saveFlash {
+  animation: justImportedFade 1s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .justImported,
+  .saveFlash {
+    animation: none;
+  }
+}
